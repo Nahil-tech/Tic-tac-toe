@@ -1,0 +1,5 @@
+{% if data and data.message %}
+    <div class="message {{ data.message_type or 'info' }}">
+        <p>{{ data.message }}</p>
+    </div>
+{% endif %}

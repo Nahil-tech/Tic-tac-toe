@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% raw %}
+from model.model_pg import count_instances
+
+# On compte le nombre d'équipes au lieu du nombre de séries
+res = count_instances(SESSION['CONNEXION'], 'EQUIPES') 
+nb_equipes = res[0][0] # On renomme la variable pour plus de clarté
+if nb_equipes > 0:
+    # Message adapté pour les équipes
+    message = f"Actuellement {nb_equipes} équipes sont prêtes à combattre." 
+else:
+    message = "Aucune équipe n'a encore été créée."
+    print(message)
+{% endraw %}
+
+{% block main_content %}
+{# Titre de la page adapté au projet morpion #}
+
+<div class="tutoriel">
+    <h1>Règles du jeu</h1>
+    
+    <p>Bienvenue sur le projet de Morpion Avancé. Ce jeu reprend les règles classiques mais ajoute des combats et de la magie.</p>
+
+    <hr>
+
+    <h2>1. Conditions de victoire</h2>
+    <p>Pour gagner la partie, une équipe doit :</p>
+    <ul>
+        <li>Aligner ses pions (3 sur une grille 3x3, ou 4 sur une grille 4x4).</li>
+        <li>Éliminer tous les morpions adverses.</li>
+        <li>Bloquer l'adversaire (s'il ne peut plus rien faire).</li>
+    </ul>
+
+    <h2>2. Les Morpions</h2>
+    <p>Chaque pion possède 4 statistiques (total de 15 points) :</p>
+    <ul>
+        <li><strong>PV (Points de Vie) :</strong> S'ils tombent à 0, le pion meurt.</li>
+        <li><strong>Attaque :</strong> Dégâts infligés aux ennemis adjacents.</li>
+        <li><strong>Mana :</strong> Énergie pour lancer des sorts.</li>
+        <li><strong>Réussite :</strong> Chance de réussir une action (Attaque ou Sort).</li>
+    </ul>
+
+    <h2>3. Les Sorts disponibles</h2>
+    <p>En plus de placer un pion ou d'attaquer, vous pouvez utiliser du Mana :</p>
+    
+    <table class="tableau-sorts">
+        <thead>
+            <tr>
+                <th>Nom du sort</th>
+                <th>Coût</th>
+                <th>Effet</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Boule de feu</td>
+                <td>2 Mana</td>
+                <td>Inflige <strong>3 dégâts</strong> à une cible.</td>
+            </tr>
+            <tr>
+                <td>Soin</td>
+                <td>1 Mana</td>
+                <td>Rend <strong>2 PV</strong> à un allié.</td>
+            </tr>
+            <tr>
+                <td>Armageddon</td>
+                <td>5 Mana</td>
+                <td><strong>Détruit</strong> totalement la case (plus utilisable).</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+
+<div>
+    {# L'image a été modifiée pour correspondre au thème du jeu #}
+    {# Pensez à ajouter une image correspondante dans votre dossier static/img/ #}
+    <img src="{{ SESSION['DIRECTORY'] }}/static/img/morpion-accueil.jpg" alt="Illustration du jeu de morpion"/>
+</div>
+
+{# Cette partie n'a pas besoin de changer, elle affiche le message généré plus haut #}
+{% include 'message.html' %}
+
+{% endblock %}
+
+{% block content %}
+    <h1>Bienvenue sur le projet Morpion BDW</h1>
+    <p>C'est la page d'accueil de votre projet.</p>
+    <p>Utilisez le menu ci-dessus pour naviguer vers les différentes sections :</p>
+    <ul>
+        <li>Gérer les équipes</li>
+        <li>Lancer une partie normale ou avancée</li>
+        <li>Consulter les statistiques</li>
+    </ul>
+
+    {% endblock %}

@@ -1,0 +1,30 @@
+# ACCUEIL
+[[routes]]
+url = ""
+controleur = "controleurs/accueil.py"
+template = "templates/accueil.html"
+
+# STATISTIQUES
+[[routes]]
+url = "stats"
+controleur = "controleurs/stats.py"
+template = "templates/stats.html"
+
+# CRÉER ÉQUIPE
+[[routes]]
+url = "equipes"
+controleur = "controleurs/equipe.py"
+template = "templates/equipe.html"
+
+# PARTIE NORMALE
+[[routes]]
+url = "partie_normale"
+controleur = "controleurs/partie_normale.py"
+template = "templates/partie_normale.html"
+
+# CONFIG PARTIE AVANCÉE
+[[routes]]
+url = "partie_avancee"
+controleur = "controleurs/partie_avancee.py"
+template = "templates/partie_avancee.html"
+

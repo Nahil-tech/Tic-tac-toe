@@ -1,0 +1,244 @@
+{% extends "templates/base.html" %}
+
+{% block main_content %}
+
+{% if SESSION.get("mode2_etape", 1) == 1 %}
+    <!-- ÉTAPE 1 : FORMULAIRE DE CONFIGURATION -->
+    <form method="POST">
+        <h1>Choisissez vos équipes</h1>
+        <hr>
+
+        <!-- SECTION JOUEUR 1 -->
+        <h2>Joueur 1</h2>
+        <ol>
+            {% if SESSION.get('mode2_tout_equipe', {}).get('equipes') %}
+            {% for equipe in SESSION['mode2_tout_equipe']['equipes'] %}
+                <li>
+                    <input type="radio" name="equipe_id_j1" value="{{ equipe.id_equipe }}" required>
+                    {{ equipe.nom }} - couleur : {{ equipe.couleur }}
+                </li>
+            {% endfor %}
+            {% else %}
+            <p>Aucune équipe disponible.</p>
+            {% endif %}
+        </ol>
+
+        <hr>
+
+        <!-- SECTION JOUEUR 2 -->
+        <h2>Joueur 2</h2>
+        <ol>
+            {% for equipe in SESSION['mode2_tout_equipe']['equipes'] %}
+                <li>
+                    <input type="radio" name="equipe_id_j2" value="{{ equipe.id_equipe }}" required>
+                    {{ equipe.nom }} - couleur : {{ equipe.couleur }}
+                </li>
+            {% endfor %}
+        </ol>
+
+        <br>
+        <p>Choisir la grille:</p>
+        <label>Taille :</label>
+        3x3 <input type="radio" name="taille_grille" value="3" checked>
+        4x4 <input type="radio" name="taille_grille" value="4">
+        <br><br>
+
+        <label>Nombre de tours (minimum 4) : </label>
+        <input type="number" name="nb_tours" min="4" value="10" required>
+        <br><br>
+        <input type="submit" value="Valider les choix (J1 & J2)" action="choix_equipes_avancee">
+    </form>
+
+{% elif SESSION.get("mode2_etape") == 2 and SESSION.get("mode2_grille") %}
+    <!-- ÉTAPE 2 : JEU EN COURS -->
+    <h1>Partie avancée</h1>
+    <hr>
+
+    <form method="POST" class="choix_morpion">
+        <div style="display:flex">
+            <div>
+                <p><strong>Tour actuel : {{ SESSION.get("mode2_tour_actuel", 1) }} / {{ SESSION.get("mode2_max_tours", 10) }}</strong></p>
+
+    {% if SESSION.get("mode2_tours_j1") %}
+    <p style="color: blue; font-size: 1.2em;"> Au tour du Joueur 1</p>
+{% else %}
+    <p style="color: red; font-size: 1.2em;"> Au tour du Joueur 2</p>
+{% endif %}
+
+<table border="1" cellpadding="0" cellspacing="0">
+    {% for i in range(SESSION["mode2_taille_grille"]) %}
+        <tr>
+            {% for j in range(SESSION["mode2_taille_grille"]) %}
+                <td style="width: 80px; height: 80px; text-align: center; padding: 0;">
+                    {% if SESSION["mode2_grille"][i][j] %}
+                        <!-- Case occupée par un pion -->
+                        {% set pion = SESSION["mode2_grille"][i][j] %}
+                        
+                        {% if pion.id_equipe == SESSION["mode2_equipe_j1"] %}
+                            <!-- Pion du joueur 1 (bleu) -->
+                            <div style="border: 5px solid blue; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
+                                <img src="{{ SESSION['DIRECTORY'] }}/{{ pion.image }}" alt="Morpion" style="width: 60px; height: 60px;">
+                            </div>
+                        {% else %}
+                            <!-- Pion du joueur 2 (rouge) -->
+                            <div style="border: 5px solid red; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
+                                <img src="{{ SESSION['DIRECTORY'] }}/{{ pion.image }}" alt="Morpion" style="width: 60px; height: 60px;">
+                            </div>
+                        {% endif %}
+                        
+                    {% else %}
+                        <!-- Case vide : radio pour sélectionner -->
+                        <label class="case-grille" style="margin: 0;">
+                            <input type="radio" name="case_choisie" value="{{ i }}_{{ j }}" style="display: none;">
+                            <span style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">+</span>
+                        </label>
+                    {% endif %}
+                </td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+</table>
+</div>
+
+<div class="zone_jeu" 
+            <div class="choix_action" style="margin-left: 20px;">
+                <!-- CHOIX DE L'ACTION -->
+                <h2>Choisissez votre action</h2>
+                <div style="margin-bottom: 20px; padding: 10px; border: 2px solid #333; background-color: #f0f0f0;">
+                    <label style="display: block; mgargin: 10px 0; font-size: 1.1em;">
+                        <input type="radio" name="action" value="poser" id="action-poser" required>
+                        <strong>Poser un pion</strong> - Placer un morpion sur la grille
+                    </label>
+                    <label style="display: block; margin: 10px 0; font-size: 1.1em;">
+                        <input type="radio" name="action" value="attaquer" id="action-attaquer" required>
+                        <strong>Attaquer</strong> - Attaquer un pion adverse
+                    </label>
+                    <label style="display: block; margin: 10px 0; font-size: 1.1em;">
+                        <input type="radio" name="action" value="sort" id="action-sort" required>
+                        <strong>Lancer un sort</strong> - Utiliser une capacité spéciale
+                    </label>
+                </div>
+                
+                <!-- SECTION POSER UN PION (cachée par défaut) -->
+                <div id="section-poser" style="display: none;">
+                    <h2>Choisissez un morpion à poser</h2>
+                    <div class="morpion_line">
+                        {% if SESSION.get("mode2_tours_j1") %}
+                            <!-- Afficher les morpions du joueur 1 -->
+                            {% for id, nom, image, pv, attaque, mana, reussite in SESSION["mode2_morpions_j1"] %}
+                                <div class="morpion">
+                                    <input type="radio" id="choix-morpion{{ id }}" name="id_morpion" value="{{ id }}">
+                                    <label for="choix-morpion{{ id }}">
+                                        <img src="{{ SESSION['DIRECTORY'] }}/{{ image }}" alt="{{ nom }}" class="img-morpion" />
+                                        <strong>{{ nom }}</strong>
+                                        <span>{{ pv }} PV</span>
+                                        <span>{{ attaque }} ATK</span>
+                                        <span>{{ mana }} Mana</span>
+                                        <span>{{ reussite }} Réús</span>
+                                    </label>
+                                    
+                                </div>
+                            {% endfor %}
+                            
+                        {% else %}
+                            <!-- Afficher les morpions du joueur 2 -->
+                            {% for id, nom, image, pv, attaque, mana, reussite in SESSION["mode2_morpions_j2"] %}
+                                <div class="morpion">
+                                    <input type="radio" id="choix-morpion{{ id }}" name="id_morpion" value="{{ id }}">
+                                    <label for="choix-morpion{{ id }}">
+                                        <img src="{{ SESSION['DIRECTORY'] }}/{{ image }}" alt="{{ nom }}" class="img-morpion" />
+                                        <strong>{{ nom }}</strong>
+                                        <span>{{ pv }} PV</span>
+                                        <span>{{ attaque }} ATK</span>
+                                        <span>{{ mana }} Mana</span>
+                                        <span>{{ reussite }} Réús</span>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                            
+                        {% endif %}
+                        
+                    </div>
+                    <input type="submit" value="Valider le coup" name="valider-poser" style="margin-top: 20px;">
+                </div>
+
+                <!-- SECTION ATTAQUER (cachée par défaut) -->
+                <div id="section-attaquer" style="display: none;">
+                    <p>Choisissez avec quelle pion attaquer</p>
+                    <input type="text" name="morpion_att" placeholder="ex:0,1 ">
+
+                    <p>Sélectionnez quelle morpion attaquer</p>
+                    <input type="text" name="adv_att" placeholder="ex:0,1 ">
+                    <input type="submit" value="Valider_attaque" name="valider-attaque" style="margin-top: 20px;">
+                </div>
+
+                <!-- SECTION SORT (cachée par défaut) -->
+                <div id="section-sort" style="display: none;">
+    <h2>Lancer un sort</h2>
+    <h3>Choisissez votre sort</h3>
+    
+    <div style="margin-bottom: 20px; padding: 10px; border: 2px solid #333; background-color: #f0f0f0;">
+        <label style="display: block; margin: 10px 0; font-size: 1.1em;">
+            <input type="radio" name="choix_sort" value="fireball" id="sort-fireball">
+            <strong>Fire-ball</strong> - brûler un morpion sur la grille
+        </label>
+        <label style="display: block; margin: 10px 0; font-size: 1.1em;">
+            <input type="radio" name="choix_sort" value="heal" id="sort-heal">
+            <strong>Heal</strong> - soigner un pion allié
+        </label>
+        <label style="display: block; margin: 10px 0; font-size: 1.1em;">
+            <input type="radio" name="choix_sort" value="armagedon" id="sort-armagedon">
+            <strong>Armageddon</strong> - détruire une capacité de cellule
+        </label>
+    </div>
+    
+    <!-- Sous-sections pour chaque sort -->
+    <div id="section-fireball" style="display: none;">
+        <h3>Fire-ball</h3>
+        
+        <p>Sélectionnez un morpion ennemi à brûler</p>
+        <input type="text" name="adv_fire" placeholder="ex:0,1 ">
+        <p>Sélectionnez avec quelle morpion utiliser le sort</p>
+        <input type="text" name="allie_fire" placeholder="ex:0,1 ">
+    </div>
+
+    <div id="section-heal" style="display: none;">
+        <h3>Heal</h3>
+        <p>Sélectionnez un morpion allié à soigner</p>
+        <input type="text" name="allie_heal" placeholder="ex:0,1 ">
+        <p>Sélectionnez le morpion soigneurs</p>
+        <input type="text" name="morpion_healer" placeholder="ex:1,1 ">
+    </div>
+
+    <div id="section-armagedon" style="display: none;">
+        <h3>Armageddon</h3>
+        <p>Sélectionnez une cellule à détruire</p>
+        <input type="text" name="cell_detruit" placeholder="ex:0,1 ">
+        <p>Sélectionnez le morpion qui attaque</p>
+        <input type="text" name="cell_detruit" placeholder="ex:0,1 ">
+    </div>
+    
+    <input type="submit" value="Valider le sort" name="valider-sort" style="margin-top: 20px;">
+</div>
+</form>
+<!---info en partie--->
+<p>{{REQUEST_VARS["message"]}}</p>
+
+
+
+{% elif SESSION.get("mode2_etape") == 3 %}
+    <!-- ÉTAPE 3 : FIN DE PARTIE -->
+    <h1>Partie terminée</h1>
+    <h2 style="font-size: 2em;">{{ SESSION.get("mode2_message_fin", "Partie terminée") }}</h2>
+
+    <form method="POST">
+        <input type="hidden" name="nouvelle_partie" value="1">
+        <button type="submit" style="padding: 10px 20px; font-size: 1.2em; cursor: pointer;">Nouvelle partie</button>
+    </form>
+
+{% endif %}
+
+<!-- Inclusion du fichier JavaScript externe -->
+<script src="{{ SESSION['DIRECTORY'] }}/static/js/style.js"></script>
+
+{% endblock %}

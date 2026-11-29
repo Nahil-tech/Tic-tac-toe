@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Statistiques - Morpion Avancé
+{% endblock %}
+
+{% block main_content %}
+<div class="equipe-gagnante">
+
+    <h1>🏆 Top 3 des équipes gagnantes</h1>
+
+    <hr>    
+    <ol>
+        {% for equipe in REQUEST_VARS['contexte'].equipes %}
+        <li>{{ equipe.nom }} - nombre de victoirs : {{equipe.nb_victoires}} (identifiant : {{ equipe.id_equipe }})</li>
+        {% endfor %}
+    </ol>
+</div>
+
+<div class="Information">
+    <h2>Information enregistrée</h2>
+
+    <ul>
+        <li>Il y a {{REQUEST_VARS['nb_inst_morpion'][0][0]}} morpion dans la table MORPION</li>
+        <li>Il y a {{REQUEST_VARS['nb_inst_equipe'][0][0]}} equipe dans la table EQUIPE</li>
+        <li>Il y a {{REQUEST_VARS['nb_inst_partie'][0][0]}} partie dans la table partie</li>
+    </ul>
+</div>
+
+<div class="Information_partie">
+    <h2>Information sur les parties</h2>
+
+    <ul>
+        <li>La partie avec l'id {{REQUEST_VARS['partie_plus_courte'][0]}} est la plus courte,elle a commencé {{REQUEST_VARS['partie_plus_courte'][1]}} et a fini {{REQUEST_VARS['partie_plus_courte'][2]}}</li>
+        <li>La partie avec l'id {{REQUEST_VARS['partie_plus_longue'][0]}} est la plus longue,elle a commencé {{REQUEST_VARS['partie_plus_longue'][1]}} et a fini {{REQUEST_VARS['partie_plus_longue'][2]}}</li>
+    </ul>
+
+</div>
+
+<div class="Information_journale">
+    <h2>Information sur les journales</h2>
+
+    <ul>
+        <li>Le nombre moyen de ligne dans la table JOURNALE est de {{REQUEST_VARS['row_journale_moy'][4]}}</li>
+    </ul>
+{% endblock %}

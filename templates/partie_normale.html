@@ -1,0 +1,153 @@
+{% extends "templates/base.html" %}
+
+{% block main_content %}
+
+{% if SESSION.get("etape", 1) == 1 %}
+    <!-- ÉTAPE 1 : FORMULAIRE DE CONFIGURATION -->
+    <form method="POST">
+        <h1>Choisissez vos équipes</h1>
+        <hr>
+
+        <!-- SECTION JOUEUR 1 -->
+        <h2>Joueur 1</h2>
+        <ol>
+            {% if SESSION.get('tout_equipe', {}).get('equipes') %}
+            {% for equipe in SESSION['tout_equipe']['equipes'] %}
+                <li>
+                    <input type="radio" name="equipe_id_j1" value="{{ equipe.id_equipe }}" required>
+                    {{ equipe.nom }} - couleur : {{ equipe.couleur }}
+                </li>
+            {% endfor %}
+            {% else %}
+            <p>Aucune équipe disponible.</p>
+            {% endif %}
+        </ol>
+
+        <hr>
+
+        <!-- SECTION JOUEUR 2 -->
+        <h2>Joueur 2</h2>
+        <ol>
+            {% for equipe in SESSION['tout_equipe']['equipes'] %}
+                <li>
+                    <input type="radio" name="equipe_id_j2" value="{{ equipe.id_equipe }}" required>
+                    {{ equipe.nom }} - couleur : {{ equipe.couleur }}
+                </li>
+            {% endfor %}
+        </ol>
+
+        <br>
+        <p>Choisir la grille:</p>
+        <label>Taille :</label>
+        3x3 <input type="radio" name="taille_grille" value="3" checked>
+        4x4 <input type="radio" name="taille_grille" value="4">
+        <br><br>
+
+        <label>Nombre de tours (minimum 4) : </label>
+        <input type="number" name="nb_tours" min="4" value="10" required>
+        <br><br>
+        <input type="submit" value="Valider les choix (J1 & J2)">
+    </form>
+
+{% elif SESSION.get("etape") == 2 and SESSION.get("grille") %}
+    <!-- ÉTAPE 2 : JEU EN COURS -->
+    <h1>Partie en cours</h1>
+
+    <form method="POST" class="choix_morpion">
+        <div style="display:flex">
+            <div>
+                <p><strong>Tour actuel : {{ SESSION.get("tour_actuel", 1) }} / {{ SESSION.get("max_tours", 10) }}</strong></p>
+
+                {% if SESSION.get("tours_j1") %}
+                    <p style="color: blue; font-size: 1.2em;">🎮 Au tour du Joueur 1</p>
+                {% else %}
+                    <p style="color: red; font-size: 1.2em;">🎮 Au tour du Joueur 2</p>
+                {% endif %}
+
+                <table border="1" cellpadding="0" cellspacing="0">
+                    {% for i in range(SESSION["taille_grille"]) %}
+                        <tr>
+                            {% for j in range(SESSION["taille_grille"]) %}
+                                <td style="width: 80px; height: 80px; text-align: center; padding: 0;">
+                                    {% if SESSION["grille"][i][j] %}
+                                        <!-- Case occupée par un pion -->
+                                        {% set pion = SESSION["grille"][i][j] %}
+                                        {% if pion.id_equipe == SESSION["mode2_equipe_j1"] %}
+                                         <!-- Pion du joueur 1 (bleu) -->
+                                            <div style="border: 5px solid blue; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
+                                            <img src="{{ SESSION['DIRECTORY'] }}/{{ pion.image }}" alt="Morpion" style="width: 60px; height: 60px;">
+                                            </div>
+                                        {% else %}
+                                            <!-- Pion du joueur 2 (rouge) -->
+                                            <div style="border: 5px solid red; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">
+                                            <img src="{{ SESSION['DIRECTORY'] }}/{{ pion.image }}" alt="Morpion" style="width: 60px; height: 60px;">
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <!-- Case vide : radio pour sélectionner -->
+                                        <label class="case-grille" style="margin: 0;">
+                                            <input type="radio" name="case_choisie" value="{{ i }}_{{ j }}" required style="display: none;">
+                                            <span style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">+</span>
+                                        </label>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div style="margin-left: 20px;">
+                <h2>Choisissez un morpion</h2>
+                <div class="morpion_line">
+                    {% if SESSION.get("tours_j1") %}
+                        <!-- Afficher les morpions du joueur 1 -->
+                        {% for id, nom, image, pv, attaque, mana, reussite in SESSION["morpions_j1"] %}
+                            <div class="morpion">
+                                <input type="radio" id="choix-morpion{{ id }}" name="id_morpion" value="{{ id }}" required>
+                                <label for="choix-morpion{{ id }}">
+                                    <img src="{{ SESSION['DIRECTORY'] }}/{{ image }}" alt="{{ nom }}" class="img-morpion" />
+                                    <strong>{{ nom }}</strong>
+                                    <span>{{ pv }} PV</span>
+                                    <span>{{ attaque }} ATK</span>
+                                    <span>{{ mana }} Mana</span>
+                                    <span>{{ reussite }} Réus</span>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <!-- Afficher les morpions du joueur 2 -->
+                        {% for id, nom, image, pv, attaque, mana, reussite in SESSION["morpions_j2"] %}
+                            <div class="morpion">
+                                <input type="radio" id="choix-morpion{{ id }}" name="id_morpion" value="{{ id }}" required>
+                                <label for="choix-morpion{{ id }}">
+                                    <img src="{{ SESSION['DIRECTORY'] }}/{{ image }}" alt="{{ nom }}" class="img-morpion" />
+                                    <strong>{{ nom }}</strong>
+                                    <span>{{ pv }} PV</span>
+                                    <span>{{ attaque }} ATK</span>
+                                    <span>{{ mana }} Mana</span>
+                                    <span>{{ reussite }} Réus</span>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <input type="submit" value="Valider le coup" name="valider-morpion">
+            </div>
+        </div>
+    </form>
+
+{% elif SESSION.get("etape") == 3 %}
+    <!-- ÉTAPE 3 : FIN DE PARTIE -->
+    <h1>Partie terminée</h1>
+    <h2 style="font-size: 2em;">{{ SESSION.get("message_fin", "Partie terminée") }}</h2>
+
+    <form method="POST">
+        <input type="hidden" name="nouvelle_partie" value="1">
+        <button type="submit" style="padding: 10px 20px; font-size: 1.2em; cursor: pointer;">Nouvelle partie</button>
+    </form>
+
+{% endif %}
+
+{% endblock %}

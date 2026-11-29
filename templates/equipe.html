@@ -1,0 +1,58 @@
+{% extends "templates/base.html" %}
+
+{% block main_content %}
+
+    {% if REQUEST_VARS['etape'] == 1 %}
+
+    <div class="info_equipe">
+        <h2>créations d'une equipe</h2>
+        <form method="post">
+
+            <label for="nom">Nom de l'équipe :</label>
+            <input type="text" id="nom" name="nom" minlength="2" maxlength="20">
+
+            <label for="nom_c">Couleur :</label>
+            <input type="text" id="nom_c" name="couleur" minlength="2" maxlength="20">
+
+            <label for="nbre_morpions">Nombre de morpions :</label>
+            <input type="number" id="nbre_morpions" name="nbre_morpions" min="6" max="8" required>
+
+            <input type="submit" value="Ajouter" name="ajout-equipe">
+        </form>
+    </div>
+
+    {% elif REQUEST_VARS['etape'] == 2 %}   
+    <h2>Choisissez {{ REQUEST_VARS['nbre_morpion'] }} morpions pour votre équipe</h2>
+
+    <form method="post" class="choix_morpion">
+        <input type="hidden" name="nbre_morpion_hidden" value="{{ REQUEST_VARS['nbre_morpion'] }}">
+        <input type="hidden" name="id_equipe_hidden" value="{{ REQUEST_VARS['id_equipe'] }}">
+
+        {% for i in range(1, (REQUEST_VARS['nbre_morpion']) + 1) %}
+        <div class="morpion_line">
+            <h3>Choix n°{{ i }}</h3>
+
+            {% for id, nom, image, pv, attaque, mana, reussite in REQUEST_VARS['morpion'] %}
+            <div class="morpion">
+                <input type="radio" id="choix{{ i }}-morpion{{ id }}" name="choix_{{ i }}" value="{{ id }}" required>
+                <label for="choix{{ i }}-morpion{{ id }}">
+                    <img src="{{ SESSION['DIRECTORY'] }}/{{ image }}" alt="{{ nom }}" class="img-morpion" />
+                    <strong>{{ nom }}</strong>
+                    <span>{{ pv }} PV</span>
+                    <span>{{ attaque }} ATK</span>
+                    <span>{{ mana }} Mana</span>
+                    <span>{{ reussite }} Réus</span>
+                </label>
+            </div>
+            {% endfor %}
+
+        </div>
+        {% endfor %}
+
+        <input type="submit" value="Valider l'équipe" name="valider-morpions">
+    </form>
+    {% endif %}
+
+
+
+{% endblock %}
