@@ -37,7 +37,7 @@ def formulaire_equipe():
                 REQUEST_VARS['etape'] = 2
                 return {'success': f'Équipe "{nom}" ajoutée (ID: {id_equipe})'}
             else:
-                return {'error': 'Échec de l\'ajout'}
+                return {'error': f'Échec de l\'ajout : la couleur "{couleur}" est peut-être déjà utilisée par une autre équipe.'}
 
         except Exception as e:
             print(f"[EXCEPTION] {str(e)}")
@@ -125,7 +125,9 @@ def main():
     # Formulaire 1 : Création équipe
     if POST and 'ajout-equipe' in POST:
         print("[DEBUG] → Traitement formulaire équipe")
-        formulaire_equipe()
+        resultat = formulaire_equipe()
+        if resultat:
+            REQUEST_VARS['message'] = resultat.get('error') or resultat.get('success')
 
     # Formulaire 2 : Choix morpions (détecté par la présence de choix_1)
     elif POST and 'choix_1' in POST and 'valider-morpions' in POST:

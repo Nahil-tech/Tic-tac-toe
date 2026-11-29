@@ -2,6 +2,10 @@
 
 {% block main_content %}
 
+    {% if REQUEST_VARS.get('message') %}
+    <p>{{ REQUEST_VARS['message'] }}</p>
+    {% endif %}
+
     {% if REQUEST_VARS['etape'] == 1 %}
 
     <div class="info_equipe">
