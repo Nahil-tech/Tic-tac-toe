@@ -2,6 +2,16 @@
 
 Un jeu de Morpion (Tic-Tac-Toe) revisité avec des mécaniques RPG, développé dans le cadre de l'UE INF2028L. Chaque case de la grille est occupée par un **personnage** doté de statistiques (PV, Attaque, Mana, Réussite), et deux équipes s'affrontent en mode normal ou avancé.
 
+## Aperçu
+
+| Partie normale | Partie avancée (sorts) |
+|---|---|
+| ![Partie normale](docs/captures/partie_normale.png) | ![Partie avancée](docs/captures/partie_avancee.png) |
+
+**Création d'une équipe — choix des morpions :**
+
+![Choix des morpions](docs/captures/equipe.png)
+
 ---
 
 ## Table des matières
@@ -78,6 +88,10 @@ Le schéma PostgreSQL (`tictac2`) contient les tables suivantes :
 | `PARTIE` | Une partie avec ses dates, sa configuration et l'équipe gagnante |
 | `PARTICIPATION` | Quelles équipes participent à quelle partie |
 | `JOURNAL` | Log de chaque action effectuée pendant une partie |
+
+**Diagramme entité/association :**
+
+![Diagramme entité/association](Diagramme%20entitee%20association.jpeg)
 
 **Schéma relationnel :**
 ```
