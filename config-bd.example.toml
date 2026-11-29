@@ -1,0 +1,8 @@
+# Fichier de configuration du SGBD PostgreSQL
+# Copiez ce fichier en config-bd.toml à la racine de bdw-server et remplissez vos identifiants.
+
+POSTGRESQL_SERVER = "votre_serveur"
+POSTGRESQL_USER = "votre_utilisateur"
+POSTGRESQL_PASSWORD = "votre_mot_de_passe"
+POSTGRESQL_DATABASE = "votre_base"
+POSTGRESQL_SCHEMA = "tictac2"

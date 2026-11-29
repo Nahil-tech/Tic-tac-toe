@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Identifiants de la base de données (ne jamais commiter)
+config-bd.toml
+
+# Fichiers système / éditeurs
+.DS_Store
+.~lock.*#

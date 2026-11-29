@@ -35,6 +35,7 @@ Le projet suit l'architecture **MVC** imposée par le serveur `bdw-server` :
 Morpion/
 ├── controleurs/          # Logique métier (Python)
 │   ├── accueil.py
+│   ├── includes.py
 │   ├── equipe.py         # Création d'équipes et composition
 │   ├── partie_normale.py # Mode de jeu classique
 │   ├── partie_avancee.py # Mode de jeu avec combats RPG
@@ -43,11 +44,11 @@ Morpion/
 │   ├── model_pg.py       # Connexion PostgreSQL
 │   ├── model_equipe.py   # Requêtes sur les équipes
 │   ├── model_morpion.py  # Requêtes sur les morpions
-│   ├── model_morpion.py  # Requêtes mode 2 (combats)
+│   ├── model_mod2_morpion.py  # Requêtes mode 2 (combats)
 │   ├── model_partie_normale.py
 │   └── model_stats.py
 ├── templates/            # Vues HTML (Jinja2)
-│   ├── base.html
+│   ├── base.html         # + header, footer, menu, message
 │   ├── accueil.html
 │   ├── equipe.html
 │   ├── partie_normale.html
@@ -57,6 +58,7 @@ Morpion/
 │   ├── css/style.css
 │   ├── js/style.js
 │   └── img/             # Images des 16 morpions
+├── Script.sql            # Création du schéma et données de départ
 ├── routes.toml           # Définition des routes
 └── init.py               # Initialisation de l'application
 ```
@@ -105,6 +107,13 @@ psql -U <votre_utilisateur> -d <votre_base> -f Script.sql
 
 ## Installation
 
+**0. Récupérer le projet** dans le dossier `websites/` de `bdw-server` :
+
+```sh
+cd bdw-server/websites
+git clone https://github.com/Nahil-tech/Tic-tac-toe.git Morpion
+```
+
 **1. Créer et activer l'environnement virtuel** (depuis le répertoire `bdw-server`) :
 
 ```sh
@@ -133,7 +142,7 @@ Les dépendances sont : `psycopg[binary]`, `logzero`, `Jinja2`.
 
 ## Configuration de la base de données
 
-Copiez et adaptez le fichier `config-bd.toml` à la racine de `bdw-server` :
+Copiez `config-bd.example.toml` en `config-bd.toml` à la racine de `bdw-server`, puis remplissez vos identifiants (ce fichier est ignoré par Git) :
 
 ```toml
 POSTGRESQL_SERVER   = "votre_serveur"
