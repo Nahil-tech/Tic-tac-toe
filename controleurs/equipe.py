@@ -52,7 +52,6 @@ def formulaire_choix_morpion():
         
         print(nbre_morpion)
         id_equipe_equipe = SESSION['id_equipe_equipe']
-        print(f";,nbn,;:,nbn,;: xfghjk ID Équipe: {SESSION['id_equipe_equipe']}, Nb morpions: {nbre_morpion}")
         for i in range(1, nbre_morpion + 1):
             choix_key = f'choix_{i}'
             print(choix_key)

@@ -18,7 +18,6 @@ def affichage_boucle():
             for equipe in all_equipes
         ]
     }
-    print(f"jjjjjjjjjjjjjjjjjj    tout_equipe:{SESSION['tout_equipe']}.")
 
 def formulaire_conf(connexion):
     if not POST or "nb_tours" not in POST or "taille_grille" not in POST:
@@ -69,9 +68,7 @@ class game:
 
     def choisir_morpion(self):
         SESSION["morpions_j1"] = get_morpions_by_equipe(SESSION['CONNEXION'], SESSION['equipe_j1'])
-        print(f"voici les mmmmmmmmmmmm{SESSION["morpions_j1"]}")
         SESSION["morpions_j2"] = get_morpions_by_equipe(SESSION['CONNEXION'], SESSION['equipe_j2'])
-        print(f"voici les mmmmmmmmmmmm{SESSION["morpions_j2"]}")
 
     def recup_post_choix_case(self):
         if 'case_choisie' in POST and 'id_morpion' in POST:

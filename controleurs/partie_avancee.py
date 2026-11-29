@@ -284,7 +284,7 @@ class game_mode2:
         return False
                     
     def sort_armagedon(self,Morpion,cell_detruit_i,cell_detruit_j):
-        if Morpion.mana<=5:
+        if Morpion.mana>=5:
             if Morpion.reussite2():
                 Morpion.mana-=5
                 SESSION["mode2_grille"][cell_detruit_i][cell_detruit_j]=None
@@ -463,10 +463,10 @@ def main_mode2():
                     morpion_sorcier_pos= SESSION["mode2_grille"][sorcier_i][sorcier_j]
 
                     if morpion_adv_pos and morpion_sorcier_pos:
-                        success = jeu.sort_fire_balle(morpion_adv_pos, morpion_sorcier_pos)
+                        success = jeu.sort_fire_balle(morpion_sorcier_pos, morpion_adv_pos)
                         if success:
                             print(f"[MODE2] Sort fireballe réussi")
-                            REQUEST_VARS["message"]=f"Le morpion {morpion_adv_pos} en position {adv_i} , {adv_j} a été brûlé et a perdu 2pv. Il a maintenant {morpion_adv_pos.pv}pv et le sorcier en {sorcier_i} , {sorcier_j} a {morpion_sorcier_pos.mana} de mana"
+                            REQUEST_VARS["message"]=f"Le morpion {morpion_adv_pos.nom} en position {adv_i} , {adv_j} a été brûlé et a perdu 3pv. Il a maintenant {morpion_adv_pos.pv}pv et le sorcier en {sorcier_i} , {sorcier_j} a {morpion_sorcier_pos.mana} de mana"
                         else:
                             print(f"[MODE2] Sort fireballe échoué")
                             REQUEST_VARS["message"]=f"Le sort a raté. Le sorcier {morpion_sorcier_pos.nom} a maintenant {morpion_sorcier_pos.reussite} de pr "
@@ -477,11 +477,11 @@ def main_mode2():
                         
                     if morpion_adv_pos and morpion_adv_pos.est_mort(adv_i,adv_j):
                         SESSION["mode2_grille"][adv_i][adv_j]=None
-                        REQUEST_VARS["message"]=f"Le morpion {morpion_adv_pos} a perdu 2 pv et est mort"
+                        REQUEST_VARS["message"]=f"Le morpion {morpion_adv_pos.nom} a perdu 3 pv et est mort"
             #armagedon
             elif sort_type=='armagedon':
                 cell_detruit = POST.get('cell_detruit')[0]
-                Morpion_destructeur_pos = POST.get('cell_destructeur')[1]
+                Morpion_destructeur_pos = POST.get('cell_destructeur')[0]
                 
 
                 # Vérifications de format
@@ -515,7 +515,6 @@ def main_mode2():
                     if Morpion_destructeur:
                         print("entrer fonction armageddon")
                         success = jeu.sort_armagedon(Morpion_destructeur, detruit_i, detruit_j)
-                        SESSION['mode2_grille'][detruit_i][detruit_j]=None
                         if success:
                             print(f"[MODE2] Sort Armageddon réussi")
                             REQUEST_VARS["message"]=f"La cellule en {detruit_i} , {detruit_j} a été détruite par Armageddon. Le morpion {Morpion_destructeur.nom} a maintenant {Morpion_destructeur.mana} de mana"
@@ -525,14 +524,9 @@ def main_mode2():
                     else:
                         valide = False
                         print(f"[MODE2] Morpion introuvable pour le sort Armageddon")
+                        REQUEST_VARS["message"]="Morpion introuvable à cette position"
 
-                        
-                    print(f"[MODE2] Cellule {detruit_i},{detruit_j} détruite par Armageddon")
-                    REQUEST_VARS["message"]=f"La cellule en {detruit_i} , {detruit_j} a été détruite par Armageddon"
 
-                    # Changer de joueur et incrémenter le tour
-                    SESSION["mode2_tours_j1"] = not SESSION["mode2_tours_j1"]
-                    SESSION["mode2_tour_actuel"] = SESSION.get("mode2_tour_actuel", 1) + 1
 
             #  SEULEMENT SI VALIDE : vérifier victoire/match nul
             if valide:
