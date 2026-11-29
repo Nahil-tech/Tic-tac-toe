@@ -1,8 +1,6 @@
 from model.model_equipe import *
 from model.model_pg import *
 from model.model_stats import *
-import psycopg2
-import psycopg2.extras
 
 def index():
     """
